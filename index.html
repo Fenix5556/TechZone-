@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechZone — Магазин техники</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #0f0f1a;
+  --bg3: #13131f;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --text: #e8e8f0;
+  --text2: #9090a8;
+  --border: rgba(0,212,255,0.15);
+  --card: #12121e;
+  --success: #10b981;
+  --danger: #ef4444;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ANIMATED BACKGROUND */
+.bg-animation {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: float linear infinite;
+  opacity: 0.3;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+  10% { opacity: 0.3; }
+  90% { opacity: 0.2; }
+  100% { transform: translateY(-100px) translateX(var(--dx)) scale(1); opacity: 0; }
+}
+.grid-lines {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(60px); }
+}
+.glow-orb {
+  position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; opacity: 0.15;
+  animation: orbPulse 8s ease-in-out infinite;
+}
+@keyframes orbPulse {
+  0%,100% { opacity: 0.1; transform: scale(1); }
+  50% { opacity: 0.2; transform: scale(1.1); }
+}
+
+/* NAVBAR */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 70px;
+  display: flex; align-items: center; gap: 2rem;
+}
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.4rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-decoration: none; white-space: nowrap;
+}
+.nav-search {
+  flex: 1; max-width: 500px;
+  position: relative;
+}
+.nav-search input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 1rem 0.55rem 2.8rem;
+  color: var(--text); font-family: inherit; font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s;
+}
+.nav-search input:focus { border-color: var(--accent); }
+.nav-search svg {
+  position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%);
+  opacity: 0.4; pointer-events: none;
+}
+.nav-actions { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+.nav-btn {
+  position: relative;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  color: var(--text); cursor: pointer; font-family: inherit; font-size: 0.85rem;
+  display: flex; align-items: center; gap: 0.4rem;
+  transition: all 0.2s; white-space: nowrap;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+.nav-btn .badge {
+  position: absolute; top: -6px; right: -6px;
+  background: var(--accent); color: #000;
+  font-size: 0.65rem; font-weight: 700;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; color: #fff; font-weight: 600;
+}
+.btn-primary:hover { opacity: 0.85; color: #fff; }
+
+/* HERO */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 6rem 2rem 4rem;
+  overflow: hidden;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 50px; padding: 0.4rem 1.2rem;
+  font-size: 0.8rem; color: var(--accent); font-weight: 600;
+  margin-bottom: 1.5rem; letter-spacing: 0.05em;
+  animation: fadeInUp 0.6s ease both;
+}
+.hero h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900;
+  line-height: 1.1; margin-bottom: 1.2rem;
+  animation: fadeInUp 0.6s ease 0.1s both;
+}
+.hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { font-size: 1.15rem; color: var(--text2); max-width: 600px; margin: 0 auto 2rem; line-height: 1.7; animation: fadeInUp 0.6s ease 0.2s both; }
+.hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeInUp 0.6s ease 0.3s both; }
+.hero-btns .btn-lg {
+  padding: 0.9rem 2.2rem; border-radius: 10px; font-family: inherit; font-size: 1rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; border: none;
+}
+.hero-btns .btn-lg.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.hero-btns .btn-lg.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.hero-btns .btn-lg:hover { transform: translateY(-2px); }
+.hero-stats {
+  display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+  margin-top: 4rem;
+  animation: fadeInUp 0.6s ease 0.4s both;
+}
+.hero-stat { text-align: center; }
+.hero-stat .num { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900; color: var(--accent); }
+.hero-stat .lbl { font-size: 0.8rem; color: var(--text2); margin-top: 0.2rem; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SALE BANNER */
+.sale-banner {
+  position: relative; z-index: 1;
+  background: linear-gradient(135deg, #1a0a00, #2a1500);
+  border-top: 1px solid rgba(245,158,11,0.3);
+  border-bottom: 1px solid rgba(245,158,11,0.3);
+  padding: 1.2rem 2rem;
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap;
+}
+.sale-badge {
+  background: var(--accent3); color: #000;
+  font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700;
+  padding: 0.3rem 1rem; border-radius: 4px; letter-spacing: 0.1em;
+}
+.sale-text { font-size: 0.95rem; font-weight: 500; }
+.sale-timer { display: flex; gap: 0.5rem; align-items: center; }
+.timer-block {
+  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 6px; padding: 0.25rem 0.6rem; text-align: center;
+}
+.timer-block .t-num { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent3); }
+.timer-block .t-lbl { font-size: 0.6rem; color: var(--text2); }
+.timer-sep { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--accent3); }
+
+/* SECTIONS */
+section { position: relative; z-index: 1; padding: 5rem 2rem; }
+.container { max-width: 1300px; margin: 0 auto; }
+.section-header { text-align: center; margin-bottom: 3rem; }
+.section-label {
+  display: inline-block;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: 'Orbitron', sans-serif; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700;
+}
+.section-title span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+/* CATEGORIES */
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1rem;
+}
+.cat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.cat-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.05));
+  opacity: 0; transition: opacity 0.2s;
+}
+.cat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+.cat-card:hover::before { opacity: 1; }
+.cat-card.active { border-color: var(--accent); background: rgba(0,212,255,0.1); }
+.cat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.cat-name { font-size: 0.78rem; font-weight: 500; color: var(--text2); }
+.cat-count { font-size: 0.65rem; color: var(--accent); margin-top: 0.2rem; }
+
+/* FILTERS BAR */
+.filters-bar {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+  margin-bottom: 2rem;
+}
+.filter-group { display: flex; align-items: center; gap: 0.5rem; }
+.filter-group label { font-size: 0.8rem; color: var(--text2); white-space: nowrap; }
+.filter-select {
+  background: var(--bg3);
+  border-radius: 6px; padding: 0.4rem 0.8rem; color: var(--text);
+  font-family: inherit; font-size: 0.85rem; cursor: pointer; outline: none;
+}
+.filter-select:focus { border-color: var(--accent); }
+.filter-toggle {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.8rem; color: var(--text2); cursor: pointer;
+}
+.toggle-switch {
+  width: 36px; height: 20px; background: rgba(255,255,255,0.1);
+  border-radius: 10px; position: relative; transition: background 0.2s;
+}
+.toggle-switch.on { background: var(--accent); }
+.toggle-knob {
+  width: 16px; height: 16px; background: #fff; border-radius: 50%;
+  position: absolute; top: 2px; left: 2px; transition: left 0.2s;
+}
+.toggle-switch.on .toggle-knob { left: 18px; }
+
+/* PRODUCTS GRID */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.product-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; transition: all 0.25s; cursor: pointer; position: relative;
+}
+.product-card:hover { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,212,255,0.1); }
+.product-card.wishlist { border-color: rgba(239,68,68,0.5); }
+.product-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em;
+  padding: 0.25rem 0.6rem; border-radius: 4px;
+}
+.badge-sale { background: var(--danger); color: #fff; }
+.badge-new { background: var(--success); color: #fff; }
+.badge-hot { background: var(--accent3); color: #000; }
+.product-wishlist-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  background: rgba(10,10,15,0.7); border: 1px solid var(--border);
+  border-radius: 8px; width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 1.1rem; transition: all 0.2s;
+}
+.product-wishlist-btn:hover, .product-wishlist-btn.active { border-color: var(--danger); color: var(--danger); }
+.product-img {
+  width: 100%; aspect-ratio: 4/3; object-fit: cover;
+  background: linear-gradient(135deg, #13131f, #1a1a2e);
+}
+.product-img-placeholder {
+  width: 100%; aspect-ratio: 4/3;
+  background: linear-gradient(135deg, #13131f, #1a1a2e);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+}
+.product-info { padding: 1.2rem; }
+.product-brand { font-size: 0.7rem; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.3rem; }
+.product-name { font-size: 0.95rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.6rem; }
+.product-specs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.spec-tag {
+  font-size: 0.65rem; color: var(--text2);
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px; padding: 0.15rem 0.4rem;
+}
+.product-rating { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.8rem; }
+.stars { color: var(--accent3); font-size: 0.8rem; }
+.rating-count { font-size: 0.75rem; color: var(--text2); }
+.product-price { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 1rem; }
+.price-main { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+.price-old { font-size: 0.85rem; color: var(--text2); text-decoration: line-through; }
+.add-to-cart {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 8px;
+  padding: 0.65rem; color: #fff; font-family: inherit; font-size: 0.875rem; font-weight: 600;
+  cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+.add-to-cart:hover { opacity: 0.85; }
+.add-to-cart.added { background: var(--success); }
+
+/* PAGINATION / LOAD MORE */
+.load-more-btn {
+  display: block; margin: 3rem auto 0;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.9rem 2.5rem;
+  color: var(--text); font-family: inherit; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.load-more-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+
+/* BRANDS */
+.brands-row {
+  display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; align-items: center;
+}
+.brand-pill {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 50px; padding: 0.6rem 1.8rem;
+  font-size: 0.9rem; font-weight: 600; color: var(--text2);
+  transition: all 0.2s; cursor: pointer;
+}
+.brand-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+/* CART SIDEBAR */
+.cart-overlay {
+  display: none; position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+}
+.cart-overlay.open { display: block; }
+.cart-panel {
+  position: fixed; right: 0; top: 0; bottom: 0; width: 400px; z-index: 2001;
+  background: var(--bg2); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.3s ease;
+}
+.cart-panel.open { transform: translateX(0); }
+.cart-header {
+  padding: 1.5rem; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-header h3 { font-family: 'Orbitron', sans-serif; font-size: 1rem; }
+.cart-close { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.6rem; color: var(--text); cursor: pointer; font-size: 1rem; }
+.cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+.cart-item {
+  display: flex; gap: 1rem; align-items: center;
+  padding: 0.8rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.8rem;
+}
+.cart-item-icon { font-size: 2rem; min-width: 48px; text-align: center; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 0.85rem; font-weight: 500; margin-bottom: 0.2rem; }
+.cart-item-price { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--accent); }
+.cart-item-remove { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 1.1rem; padding: 0.2rem; }
+.cart-item-remove:hover { color: var(--danger); }
+.cart-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+.cart-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.cart-total span { font-size: 0.9rem; color: var(--text2); }
+.cart-total .total-price { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+.checkout-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 10px; padding: 1rem;
+  color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
+}
+.checkout-btn:hover { opacity: 0.85; }
+.payment-icons { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.8rem; flex-wrap: wrap; }
+.pay-icon {
+  background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+  border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.7rem; color: var(--text2);
+}
+
+/* MODAL — AUTH */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 3000;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+  width: 100%; max-width: 440px; padding: 2.5rem; position: relative;
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text2); cursor: pointer; font-size: 1.1rem; padding: 0.3rem 0.6rem;
+}
+.modal-logo { text-align: center; margin-bottom: 1.5rem; }
+.modal-logo span { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.auth-tabs { display: flex; gap: 0.5rem; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 4px; margin-bottom: 1.5rem; }
+.auth-tab {
+  flex: 1; padding: 0.5rem; text-align: center; cursor: pointer;
+  border-radius: 8px; font-size: 0.9rem; font-weight: 500; transition: all 0.2s;
+  background: none; border: none; color: var(--text2);
+}
+.auth-tab.active { background: var(--accent); color: #000; font-weight: 700; }
+.form-field { margin-bottom: 1rem; }
+.form-field label { display: block; font-size: 0.8rem; color: var(--text2); margin-bottom: 0.4rem; }
+.form-field input {
+  width: 100%;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.7rem 1rem; color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none;
+}
+.form-field input:focus { border-color: var(--accent); }
+.form-submit {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 10px; padding: 0.85rem;
+  color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s; margin-top: 0.5rem;
+}
+.form-submit:hover { opacity: 0.85; }
+
+/* MODAL — ADMIN */
+.admin-panel {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+  width: 100%; max-width: 900px; padding: 0; position: relative;
+  animation: modalIn 0.3s ease; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
+}
+.admin-header {
+  padding: 1.5rem 2rem; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.admin-header h2 { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--accent); }
+.admin-body { display: flex; flex: 1; overflow: hidden; }
+.admin-sidebar {
+  width: 200px; border-right: 1px solid var(--border);
+  padding: 1rem; flex-shrink: 0;
+}
+.admin-nav-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 0.8rem; border-radius: 8px; cursor: pointer;
+  font-size: 0.85rem; color: var(--text2); transition: all 0.2s; margin-bottom: 0.2rem;
+}
+.admin-nav-item:hover, .admin-nav-item.active { background: rgba(0,212,255,0.1); color: var(--accent); }
+.admin-content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+.admin-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.admin-stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem;
+}
+.admin-stat .a-num { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.admin-stat .a-lbl { font-size: 0.75rem; color: var(--text2); margin-top: 0.2rem; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.admin-table th {
+  padding: 0.7rem 0.8rem; text-align: left; color: var(--text2);
+  border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.75rem; text-transform: uppercase;
+}
+.admin-table td { padding: 0.65rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.status-pill {
+  font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 4px;
+}
+.status-pill.accepted { background: rgba(16,185,129,0.15); color: var(--success); }
+.status-pill.shipped { background: rgba(0,212,255,0.15); color: var(--accent); }
+.status-pill.delivered { background: rgba(124,58,237,0.15); color: #a78bfa; }
+
+/* TOAST */
+.toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+.toast {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.8rem 1.2rem; font-size: 0.85rem; font-weight: 500;
+  display: flex; align-items: center; gap: 0.6rem; min-width: 240px;
+  animation: toastIn 0.3s ease;
+}
+.toast.success { border-color: rgba(16,185,129,0.5); }
+.toast.success .t-icon { color: var(--success); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* COMPARE BAR */
+.compare-bar {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1500;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 1rem 2rem; align-items: center; gap: 1.5rem;
+}
+.compare-bar.visible { display: flex; }
+.compare-slots { display: flex; gap: 1rem; flex: 1; }
+.compare-slot {
+  background: var(--card); border: 1px dashed rgba(255,255,255,0.15);
+  border-radius: 8px; padding: 0.5rem 1rem; min-width: 160px;
+  font-size: 0.8rem; color: var(--text2); display: flex; align-items: center; gap: 0.5rem;
+}
+.compare-slot.filled { border-style: solid; border-color: var(--accent); color: var(--text); }
+.compare-go {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 8px; padding: 0.65rem 1.5rem;
+  color: #fff; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.compare-clear { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 1rem; color: var(--text2); font-family: inherit; cursor: pointer; }
+
+/* COMPARE MODAL */
+.compare-modal {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  width: 100%; max-width: 760px; padding: 2rem; position: relative;
+  animation: modalIn 0.3s ease; max-height: 85vh; overflow-y: auto;
+}
+.compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.compare-table th { padding: 1rem; text-align: center; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+.compare-table td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.compare-table tr td:first-child { color: var(--text2); font-size: 0.8rem; }
+.compare-table tr td:not(:first-child) { text-align: center; font-weight: 500; }
+.c-win { color: var(--success); }
+
+/* TRACKING MODAL */
+.tracking-steps {
+  display: flex; flex-direction: column; gap: 0; margin-top: 1rem;
+}
+.track-step {
+  display: flex; gap: 1rem; align-items: flex-start;
+}
+.track-line { display: flex; flex-direction: column; align-items: center; }
+.track-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--border); border: 2px solid rgba(255,255,255,0.15); flex-shrink: 0;
+}
+.track-dot.done { background: var(--success); border-color: var(--success); }
+.track-dot.active { background: var(--accent); border-color: var(--accent); animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.4); } 50% { box-shadow: 0 0 0 8px rgba(0,212,255,0); } }
+.track-connector { width: 2px; flex: 1; background: rgba(255,255,255,0.08); min-height: 30px; }
+.track-connector.done { background: var(--success); }
+.track-info { padding-bottom: 1.5rem; }
+.track-info h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.2rem; }
+.track-info p { font-size: 0.78rem; color: var(--text2); }
+
+/* USER PANEL */
+.user-panel {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+  width: 100%; max-width: 600px; padding: 2rem; position: relative;
+  animation: modalIn 0.3s ease;
+}
+.user-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 700; color: #fff; margin: 0 auto 1rem;
+}
+.order-row {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.8rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.7rem;
+}
+.order-row .o-icon { font-size: 1.5rem; }
+.order-row .o-info { flex: 1; }
+.order-row .o-info h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.1rem; }
+.order-row .o-info p { font-size: 0.75rem; color: var(--text2); }
+.order-row .o-price { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--accent); }
+
+/* WISHLIST SECTION */
+.wishlist-empty { text-align: center; padding: 3rem; color: var(--text2); }
+
+/* FOOTER */
+footer {
+  position: relative; z-index: 1;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 3rem 2rem 1.5rem;
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; max-width: 1300px; margin: 0 auto 2rem; }
+.footer-col h4 { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 1rem; letter-spacing: 0.08em; }
+.footer-col p { font-size: 0.82rem; color: var(--text2); line-height: 1.7; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.footer-links a { font-size: 0.82rem; color: var(--text2); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--accent); }
+.footer-bottom { max-width: 1300px; margin: 0 auto; border-top: 1px solid var(--border); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.footer-bottom p { font-size: 0.78rem; color: var(--text2); }
+
+/* PROMO CODE */
+.promo-section {
+  background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(0,212,255,0.1));
+  border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; margin: 2rem 0;
+}
+.promo-input-row { display: flex; gap: 0.8rem; max-width: 400px; margin: 1.2rem auto 0; }
+.promo-input {
+  flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.7rem 1rem; color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none;
+}
+.promo-input:focus { border-color: var(--accent); }
+.promo-btn {
+  background: var(--accent); border: none; border-radius: 8px; padding: 0.7rem 1.2rem;
+  color: #000; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: opacity 0.2s;
+}
+.promo-btn:hover { opacity: 0.85; }
+
+@media (max-width: 768px) {
+  nav { padding: 0 1rem; gap: 0.8rem; }
+  .nav-search { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .cart-panel { width: 100%; }
+  .admin-body { flex-direction: column; }
+  .admin-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED BACKGROUND -->
+<div class="bg-animation" id="bgAnim">
+  <div class="grid-lines"></div>
+  <div class="glow-orb" id="orb1" style="width:600px;height:600px;background:radial-gradient(circle,#00d4ff,transparent);top:-100px;left:-100px;animation-delay:0s;"></div>
+  <div class="glow-orb" id="orb2" style="width:500px;height:500px;background:radial-gradient(circle,#7c3aed,transparent);bottom:-100px;right:-100px;animation-delay:4s;"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="logo" href="#" onclick="showPage('home')">⚡ TechZone</a>
+  <div class="nav-search">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Поиск: RTX 5090, Gaming Keyboard..." oninput="handleSearch(this.value)">
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="showPage('wishlist')">❤️ Избранное <span class="badge" id="wishlistBadge" style="display:none">0</span></button>
+    <button class="nav-btn" onclick="openCompareModal()">⚖️ Сравнение <span class="badge" id="compareBadge" style="display:none">0</span></button>
+    <button class="nav-btn" onclick="openCart()">🛒 Корзина <span class="badge" id="cartBadge">0</span></button>
+    <button class="nav-btn btn-primary" id="authBtn" onclick="openAuthModal()">👤 Войти</button>
+    <button class="nav-btn" style="display:none" id="adminBtn" onclick="openAdminModal()">🔧 Админ</button>
+  </div>
+</nav>
+
+<!-- PAGES -->
+<div id="page-home">
+
+<!-- HERO -->
+<section class="hero">
+  <div style="position:relative;z-index:2">
+    <div class="hero-badge">🚀 Новые поступления 2025</div>
+    <h1>Лучший магазин<br><span>Техники</span> в Узбекистане</h1>
+    <p>Мониторы, видеокарты, клавиатуры и многое другое. Официальные бренды, быстрая доставка по всему Узбекистану.</p>
+    <div class="hero-btns">
+      <button class="btn-lg primary" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">Смотреть товары →</button>
+      <button class="btn-lg secondary" onclick="openTrackingModal()">📦 Отслеживать заказ</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">500+</div><div class="lbl">Товаров</div></div>
+      <div class="hero-stat"><div class="num">15K+</div><div class="lbl">Покупателей</div></div>
+      <div class="hero-stat"><div class="num">8</div><div class="lbl">Брендов</div></div>
+      <div class="hero-stat"><div class="num">2-24ч</div><div class="lbl">Доставка</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SALE BANNER -->
+<div class="sale-banner">
+  <div class="sale-badge">🔥 HOT SALE</div>
+  <span class="sale-text">Скидки до <strong style="color:var(--accent3)">-30%</strong> на видеокарты и мониторы — Только сегодня!</span>
+  <div class="sale-timer" id="saleTimer">
+    <div class="timer-block"><div class="t-num" id="t-h">05</div><div class="t-lbl">часов</div></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-block"><div class="t-num" id="t-m">42</div><div class="t-lbl">минут</div></div>
+    <div class="timer-sep">:</div>
+    <div class="timer-block"><div class="t-num" id="t-s">17</div><div class="t-lbl">секунд</div></div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section>
+<div class="container">
+  <div class="section-header">
+    <div class="section-label">Каталог</div>
+    <h2 class="section-title">Категории <span>товаров</span></h2>
+  </div>
+  <div class="categories-grid" id="categoriesGrid">
+    <div class="cat-card active" onclick="filterCat('all',this)"><div class="cat-icon">🏠</div><div class="cat-name">Все товары</div><div class="cat-count">28</div></div>
+    <div class="cat-card" onclick="filterCat('monitor',this)"><div class="cat-icon">🖥️</div><div class="cat-name">Мониторы</div><div class="cat-count">8 шт</div></div>
+    <div class="cat-card" onclick="filterCat('computer',this)"><div class="cat-icon">💻</div><div class="cat-name">Компьютеры</div><div class="cat-count">6</div></div>
+    <div class="cat-card" onclick="filterCat('gpu',this)"><div class="cat-icon">🎮</div><div class="cat-name">Видеокарты</div><div class="cat-count">4 шт</div></div>
+    <div class="cat-card" onclick="filterCat('keyboard',this)"><div class="cat-icon">⌨️</div><div class="cat-name">Клавиатуры</div><div class="cat-count">5 шт</div></div>
+    <div class="cat-card" onclick="filterCat('mouse',this)"><div class="cat-icon">🖱️</div><div class="cat-name">Мышки</div><div class="cat-count">5 шт</div></div>
+    <div class="cat-card" onclick="filterCat('headset',this)"><div class="cat-icon">🎧</div><div class="cat-name">Наушники</div><div class="cat-count">5 шт</div></div>
+    <div class="cat-card" onclick="filterCat('mic',this)"><div class="cat-icon">🎤</div><div class="cat-name">Микрофоны</div><div class="cat-count">5 шт</div></div>
+    <div class="cat-card" onclick="filterCat('chair',this)"><div class="cat-icon">🪑</div><div class="cat-name">Кресла</div><div class="cat-count">4 шт</div></div>
+    <div class="cat-card" onclick="filterCat('rgb',this)"><div class="cat-icon">💡</div><div class="cat-name">RGB</div><div class="cat-count">0 шт РАСПРОДАНО!!</div></div>
+  </div>
+</div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products-section">
+<div class="container">
+  <div class="section-header">
+    <div class="section-label">Магазин</div>
+    <h2 class="section-title">Наши <span>товары</span></h2>
+  </div>
+  <!-- FILTERS -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Сортировать:</label>
+      <select class="filter-select" onchange="sortProducts(this.value)">
+        <option value="default">По умолчанию</option>
+        <option value="price-asc">Цена ↑</option>
+        <option value="price-desc">Цена ↓</option>
+        <option value="rating">По рейтингу</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Бренд:</label>
+      <select class="filter-select" id="brandFilter" onchange="applyFilters()">
+        <option value="all">Все бренды</option>
+        <option>ASUS</option><option>MSI</option><option>Logitech</option>
+        <option>Razer</option><option>Corsair</option><option>SteelSeries</option>
+        <option>Acer</option><option>Samsung</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Цена до:</label>
+      <select class="filter-select" id="priceFilter" onchange="applyFilters()">
+        <option value="all">Любая</option>
+        <option value="500">500$</option>
+        <option value="1000">1 000$</option>
+        <option value="2000">2 000$</option>
+      </select>
+    </div>
+    <div class="filter-toggle" onclick="toggleRGB()">
+      <div class="toggle-switch" id="rgbToggle"><div class="toggle-knob"></div></div>
+      <span>Только RGB</span>
+    </div>
+    <div class="filter-toggle" onclick="toggleWireless()">
+      <div class="toggle-switch" id="wirelessToggle"><div class="toggle-knob"></div></div>
+      <span>Беспроводные</span>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+  <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">Загрузить ещё товары ↓</button>
+</div>
+</section>
+
+<!-- PROMO CODE -->
+<section>
+<div class="container">
+  <div class="promo-section">
+    <div class="section-label">Скидки</div>
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:1.3rem;margin-bottom:0.5rem">Введите промокод</h3>
+    <p style="color:var(--text2);font-size:0.9rem">Введите промокод и получите скидку на следующую покупку</p>
+    <div class="promo-input-row">
+      <input class="promo-input" id="promoInput" type="text" placeholder="TECHZONE20">
+      <button class="promo-btn" onclick="applyPromo()">Применить</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text2);margin-top:0.8rem">Попробуйте: <strong style="color:var(--accent)">TECHZONE20</strong> или <strong style="color:var(--accent)">GAMING15</strong></p>
+  </div>
+</div>
+</section>
+
+<!-- BRANDS -->
+<section>
+<div class="container">
+  <div class="section-header">
+    <div class="section-label">Партнёры</div>
+    <h2 class="section-title">Рекомендуемые <span>бренды</span></h2>
+  </div>
+  <div class="brands-row">
+    <div class="brand-pill">ASUS</div>
+    <div class="brand-pill">NVIDIA</div>
+    <div class="brand-pill">Logitech</div>
+    <div class="brand-pill">Razer</div>
+    <div class="brand-pill">Corsair</div>
+    <div class="brand-pill">SteelSeries</div>
+    <div class="brand-pill">Acer</div>
+    <div class="brand-pill">Samsung</div>
+  </div>
+</div>
+</section>
+
+</div><!-- end page-home -->
+
+<!-- WISHLIST PAGE -->
+<div id="page-wishlist" style="display:none;padding-top:90px">
+<section>
+<div class="container">
+  <div class="section-header">
+    <div class="section-label">Избранное</div>
+    <h2 class="section-title">Список <span>желаний</span></h2>
+  </div>
+  <div class="products-grid" id="wishlistGrid"></div>
+  <div class="wishlist-empty" id="wishlistEmpty">
+    <div style="font-size:3rem;margin-bottom:1rem">❤️</div>
+    <p>Ваш список избранного пуст</p>
+    <button class="nav-btn" style="margin:1rem auto;display:flex" onclick="showPage('home')">← Вернуться к покупкам</button>
+  </div>
+</div>
+</section>
+</div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h3>🛒 Корзина</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <p style="text-align:center;color:var(--text2);padding:2rem;font-size:0.9rem">Корзина пуста</p>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Итого:</span>
+      <span class="total-price" id="cartTotal">$0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Оформить заказ →</button>
+    <div class="payment-icons">
+      <div class="pay-icon">💵 Наличные</div>
+      <div class="pay-icon">💳 UzCard</div>
+      <div class="pay-icon">💳 Humo</div>
+      <div class="pay-icon">📱 Click</div>
+      <div class="pay-icon">📱 Payme</div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="modal-logo"><span>⚡ TechZone</span></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Войти</button>
+      <button class="auth-tab" id="regTab" onclick="switchTab('register')">Регистрация</button>
+    </div>
+    <div id="loginForm">
+      <div class="form-field"><label>Email</label><input type="email" id="loginEmail" placeholder="email@example.com"></div>
+      <div class="form-field"><label>Пароль</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+      <button class="form-submit" onclick="doLogin()">Войти</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-field"><label>Имя</label><input type="text" id="regName" placeholder="Ваше имя"></div>
+      <div class="form-field"><label>Email</label><input type="email" id="regEmail" placeholder="email@example.com"></div>
+      <div class="form-field"><label>Телефон</label><input type="tel" id="regPhone" placeholder="+998 90 123 45 67"></div>
+      <div class="form-field"><label>Пароль</label><input type="password" id="regPass" placeholder="••••••••"></div>
+      <button class="form-submit" onclick="doRegister()">Создать аккаунт</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER PANEL MODAL -->
+<div class="modal-overlay" id="userModal">
+  <div class="user-panel">
+    <button class="modal-close" onclick="document.getElementById('userModal').classList.remove('open')">✕</button>
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div class="user-avatar" id="userAvatar">ТЗ</div>
+      <h3 id="userName" style="font-family:'Orbitron',sans-serif;font-size:1rem">Пользователь</h3>
+      <p id="userEmail" style="font-size:0.82rem;color:var(--text2)">user@example.com</p>
+    </div>
+    <h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">История заказов</h4>
+    <div id="orderHistory">
+      <div class="order-row"><span class="o-icon">🖥️</span><div class="o-info"><h4>ASUS ROG Swift 27"</h4><p>Доставлен • 15 мая 2025</p></div><span class="o-price">$450</span></div>
+      <div class="order-row"><span class="o-icon">⌨️</span><div class="o-info"><h4>Razer BlackWidow V4</h4><p>В пути • 18 мая 2025</p></div><span class="o-price">$120</span></div>
+      <div class="order-row"><span class="o-icon">🎮</span><div class="o-info"><h4>RTX 4070 Super</h4><p>Принят • 20 мая 2025</p></div><span class="o-price">$580</span></div>
+    </div>
+    <button style="width:100%;margin-top:1.5rem;background:transparent;border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:0.65rem;color:#ef4444;font-family:inherit;cursor:pointer;font-size:0.9rem" onclick="doLogout()">Выйти из аккаунта</button>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="adminModal">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>⚙️ ADMIN PANEL — TechZone</h2>
+      <button class="cart-close" onclick="document.getElementById('adminModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-sidebar">
+        <div class="admin-nav-item active" onclick="adminTab('dashboard',this)">📊 Дашборд</div>
+        <div class="admin-nav-item" onclick="adminTab('orders',this)">📦 Заказы</div>
+        <div class="admin-nav-item" onclick="adminTab('products',this)">🛍️ Товары</div>
+        <div class="admin-nav-item" onclick="adminTab('users',this)">👥 Пользователи</div>
+        <div class="admin-nav-item" onclick="adminTab('analytics',this)">📈 Аналитика</div>
+      </div>
+      <div class="admin-content" id="adminContent">
+        <div class="admin-stat-grid">
+          <div class="admin-stat"><div class="a-num">128</div><div class="a-lbl">Заказов сегодня</div></div>
+          <div class="admin-stat"><div class="a-num">$24,580</div><div class="a-lbl">Доход сегодня</div></div>
+          <div class="admin-stat"><div class="a-num">1,847</div><div class="a-lbl">Пользователей</div></div>
+          <div class="admin-stat"><div class="a-num">520</div><div class="a-lbl">Товаров в наличии</div></div>
+        </div>
+        <h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">Последние заказы</h4>
+        <table class="admin-table">
+          <thead><tr><th>ID</th><th>Покупатель</th><th>Товар</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td>#4521</td><td>Алишер Н.</td><td>RTX 4090</td><td>$1,599</td><td><span class="status-pill accepted">Принят</span></td></tr>
+            <tr><td>#4520</td><td>Зарина М.</td><td>ASUS Monitor</td><td>$450</td><td><span class="status-pill shipped">Отправлен</span></td></tr>
+            <tr><td>#4519</td><td>Бобур Т.</td><td>Razer Keyboard</td><td>$120</td><td><span class="status-pill delivered">Доставлен</span></td></tr>
+            <tr><td>#4518</td><td>Камола Р.</td><td>Logitech MX</td><td>$85</td><td><span class="status-pill delivered">Доставлен</span></td></tr>
+            <tr><td>#4517</td><td>Нодир Ю.</td><td>Corsair HS80</td><td>$95</td><td><span class="status-pill shipped">Отправлен</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKING MODAL -->
+<div class="modal-overlay" id="trackingModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('trackingModal').classList.remove('open')">✕</button>
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:1rem;margin-bottom:0.5rem;color:var(--accent)">📦 Отслеживание заказа</h3>
+    <p style="font-size:0.8rem;color:var(--text2);margin-bottom:1.5rem">Заказ #4521 — RTX 4090</p>
+    <div class="tracking-steps">
+      <div class="track-step">
+        <div class="track-line"><div class="track-dot done"></div><div class="track-connector done"></div></div>
+        <div class="track-info"><h4>✅ Принят</h4><p>15 мая 2025, 10:30</p></div>
+      </div>
+      <div class="track-step">
+        <div class="track-line"><div class="track-dot done"></div><div class="track-connector done"></div></div>
+        <div class="track-info"><h4>✅ Обрабатывается</h4><p>15 мая 2025, 14:00</p></div>
+      </div>
+      <div class="track-step">
+        <div class="track-line"><div class="track-dot active"></div><div class="track-connector"></div></div>
+        <div class="track-info"><h4>🚚 Отправлен</h4><p>16 мая 2025, 09:15 — В пути к вам</p></div>
+      </div>
+      <div class="track-step">
+        <div class="track-line"><div class="track-dot"></div></div>
+        <div class="track-info"><h4 style="color:var(--text2)">📦 Доставлен</h4><p>Ожидается: 20–21 мая 2025</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE BAR -->
+<div class="compare-bar" id="compareBar">
+  <strong style="font-size:0.85rem;white-space:nowrap">⚖️ Сравнение:</strong>
+  <div class="compare-slots">
+    <div class="compare-slot" id="cSlot1">+ Добавить товар</div>
+    <div class="compare-slot" id="cSlot2">+ Добавить товар</div>
+  </div>
+  <button class="compare-go" onclick="openCompareModal()">Сравнить →</button>
+  <button class="compare-clear" onclick="clearCompare()">Очистить</button>
+</div>
+
+<!-- COMPARE MODAL -->
+<div class="modal-overlay" id="compareModal">
+  <div class="compare-modal">
+    <button class="modal-close" onclick="document.getElementById('compareModal').classList.remove('open')">✕</button>
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--accent);margin-bottom:1.5rem">⚖️ Сравнение товаров</h3>
+    <div id="compareTableContainer"></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>⚡ TechZone</h4>
+      <p>Лучший магазин техники в Узбекистане. Официальные бренды, гарантия качества, быстрая доставка по всей стране.</p>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+        <div class="pay-icon">💵 Наличные</div>
+        <div class="pay-icon">💳 UzCard</div>
+        <div class="pay-icon">📱 Click</div>
+        <div class="pay-icon">📱 Payme</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Каталог</h4>
+      <ul class="footer-links">
+        <li><a href="#">Мониторы</a></li>
+        <li><a href="#">Компьютеры</a></li>
+        <li><a href="#">Видеокарты</a></li>
+        <li><a href="#">Клавиатуры</a></li>
+        <li><a href="#">Мышки</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Сервис</h4>
+      <ul class="footer-links">
+        <li><a href="#" onclick="openTrackingModal()">Отслеживание</a></li>
+        <li><a href="#">Доставка</a></li>
+        <li><a href="#">Гарантия</a></li>
+        <li><a href="#">Возврат</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Контакты</h4>
+      <ul class="footer-links">
+        <li><a href="#">📞 +998 71 123 45 67</a></li>
+        <li><a href="#">✉️ info@techzone.uz</a></li>
+        <li><a href="#">📍 Ташкент, Узбекистан</a></li>
+        <li><a href="#">💬 Telegram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 TechZone. Все права защищены.</p>
+    <p style="color:var(--accent)">🇺🇿 Узбекистан · Русский / O'zbek / English</p>
+  </div>
+</footer>
+
+<script>
+// ============================================
+// DATA — 30 products per category
+// ============================================
+const PRODUCTS = [
+  // MONITORS (8 shown)
+  {id:1,cat:'monitor',brand:'ASUS',name:'ROG Swift PG279QM',img:'https://images.openai.com/static-rsc-4/hqbk-hPtdBsWIIBk_PoCFNRaia0-3RXsyQOmYGYhUg9JXy3T34qKQZI-FcQJHxdBgCtZWcfXQ8BNZe3vt5Z6Ll4GU7XrF22Pv9kbfqNXvo5hOMcEMmhjRGyl3u2oCwsBXpYLguoZwdWNDpiMcXFiqqTw3FYE97bkLMEw8Lz2OAw?purpose=inline',specs:['27"','1440p','240Hz','IPS'],price:649,oldPrice:799,rating:4.9,reviews:234,badge:'hot',rgb:false,wireless:false},
+  {id:2,cat:'monitor',brand:'Samsung',name:'Odyssey Neo G9 57"',img:'https://images.openai.com/static-rsc-4/rIx-Ug0G9AZJ7chrCIKFo5SFoKkySw-p6GDekMSMq9P863eW5U9htunP-k8g0FKUDuneu2a-U_6zNS80N0HH20lBbvvif_94GhN24s6gF4NgPWShrDfCbL07Y8ABKUDq5U7v61gCDG_EG5Bs1igGi8ZwxDNX0h908U2BbDAXNo9dKi2h1Z1h2P4Th7IUPHn1?purpose=fullsize',specs:['57"','4K','240Hz','VA'],price:1299,oldPrice:1499,rating:4.8,reviews:156,badge:'new',rgb:true,wireless:false},
+  {id:3,cat:'monitor',brand:'Acer',name:'Predator X28',img:'https://images.openai.com/static-rsc-4/JpPMaCILLVgyLqeIu72MAeWhLum9_VckmKjCE59WmwBnCPiNHZAShGF0ED3JL0s7dTaXuItKu71caTeCGxfTr0XEFyTDR5Vx3Tr3DiMm26pbdlhp59SQ5zW8bYw3VsxGCXc7xkqyd3MpcveqlC97JVw8FUTKTlQ9bsyWAxnwda4?purpose=inline',specs:['28"','4K','155Hz','IPS'],price:799,oldPrice:null,rating:4.7,reviews:98,badge:null,rgb:false,wireless:false},
+  {id:4,cat:'monitor',brand:'MSI',name:'MAG274QRF-QD',img:'https://images.openai.com/static-rsc-4/Fgvqlr___Bh8PNR7oeeJfO07AAYN3hTctn8DMtXcwN18IpD2NCrgpb-nv8OuP_PvQ92bZDsAhgsFxsp0LkiEngDTxDcABxDfYwWd_u32B2_ii3wsElVjS-3JHhrdOet2aHUZ00XOyqGtnXVoa22dQWyoaa4DVc1d19BgiLtMvzDHwsm7U-wvnPX9hWwX6Vqz?purpose=fullsize',specs:['27"','1440p','165Hz'],price:449,oldPrice:549,rating:4.6,reviews:187,badge:'sale',rgb:true,wireless:false},
+  // -
+  {id:5,cat:'computer',brand:'ASUS',name:'ROG Strix G16 Gaming',img:'https://images.openai.com/static-rsc-4/WNOx1NSbVK4axCO260E7tiNY3BsJU-ibYiMb0Vw4Fd9tRLPwJS-78wj_bm5h4y7q4q7mcll1kZz1FXrtdLWMnZFWTj8U5byWYQyf1UY3wBIQXU1FFT1LT0ujNOJyzFFufiMAbm88bEcZeWIJB1D9RlnmamihKrh4WcI73fhg-7P7fQGHbAZycCPiZJHVDPh_?purpose=fullsize',specs:['i9-13980HX','RTX 4090','32GB','1TB'],price:2999,oldPrice:3499,rating:4.9,reviews:312,badge:'hot',rgb:true,wireless:false},
+  {id:6,cat:'computer',brand:'MSI',name:'Titan GT77 HX',img:'https://images.openai.com/static-rsc-4/-DHwoAxIxujK7u0nE198KAudpOTGp5Tp8NWNPXayKzNqOdNanQiV1d51yguRup7qWWRoJusFl3jf3hYMVhgSL2-dZWxGoXKg0hMoiZulw38hYMAALGzgdyQ1PTUN_lJON3Nr1X5rulzlGt6CQqTno1DnW9AWGPnEht_UHD34qauNQKSFNOEBT-7QsEsI2mBV?purpose=fullsize',specs:['i9','RTX 4080','64GB','2TB'],price:3499,oldPrice:null,rating:4.8,reviews:89,badge:'new',rgb:true,wireless:false},
+  {id:7,cat:'computer',brand:'Acer',name:'Predator Helios 300',img:'https://images.openai.com/static-rsc-4/D1uM6DPPPBLdCh4RBZUXez3VQRDeKywzvw-8wOdnotP1TOF2J-qHDK2oLqcbZHFfROPxbKrYgG-Vz1KU-fYI6L5YkEkvBrK_Kw31MgBuj1OxAxH-KvNX1iGRYOgiJp-CJnqjlQ4cCS0_ZPeI9VlfD0EAhDUdaC0BVUyqq6QoTME?purpose=inline',specs:['i7','RTX 3060','16GB','512GB'],price:1199,oldPrice:1399,rating:4.7,reviews:445,badge:'sale',rgb:true,wireless:false},
+  {id:8,cat:'computer',brand:'Samsung',name:'Galaxy Book4 Ultra',img:'https://images.openai.com/static-rsc-4/CJ0tPWrrrvs9dsuI7l4rWskmdP1CpPl8c4hJ-KN9F2usvgqc_wmvqwkF2ZECTZ6-qOoxhaF99ErtKr6NtUllOgVJihr3qwqvV02Pvjdh6QoXwRqXDHZbR_jZQK_Ng_VINz0t2hDuo8OQUDi3nkYiwTxlJ5isrls29WNDx-FqT60?purpose=inline',specs:['i9-14900H','RTX 4070','32GB','1TB'],price:2199,oldPrice:null,rating:4.6,reviews:67,badge:'new',rgb:false,wireless:true},
+  // GPUS
+  {id:9,cat:'gpu',brand:'ASUS',name:'ROG STRIX RTX 5090',img:'https://images.openai.com/static-rsc-4/Fsq4IoDLTqqV9aLR5Y-5WkgyO_GcntKQ59aG0oR9irIA6KsulezjlpPkoL3a4ncbxzxAUugvUbib5soQaVjPpPfgFXqRSH3SZ_wvvE9wFilirrFVEYFvlaDjSl-RgNP4JaluwmR1xezh7yfUlelgdZASiEVOgTwTY4LKDiBU6tLgGJIMmmvEZHrUaLL0Lo-m?purpose=fullsize',specs:['32GB','GDDR7','512-bit'],price:2499,oldPrice:2799,rating:5.0,reviews:512,badge:'hot',rgb:true,wireless:false},
+  {id:10,cat:'gpu',brand:'MSI',name:'RTX 4090 SUPRIM X',img:'https://images.openai.com/static-rsc-4/T-cIfyOczES41qZTPJ4GB7dGC1409NU3CXgJAC6g_ANN7WaZ5Xx7oq_eKdlwAXf1JeHzzO1r8x6Pvr63JcD20BeqF5QgsRpJCE7jcmwh4BoSC6ZjvyUu4W_lrJj3UEXxaYa6vM_kucEGXI8va1y_vBlN77g65V27jo5SQQmfjaU?purpose=inline',specs:['24GB','GDDR6X','384-bit'],price:1799,oldPrice:1999,rating:4.9,reviews:398,badge:'sale',rgb:true,wireless:false},
+  {id:11,cat:'gpu',brand:'MSI',name:'RX 8900 XT Gaming X',img:'https://images.openai.com/static-rsc-4/871I5Pkyns16_kqzup_hFxg-hoi-oPln4O14FhjlxY0-L9-849YzbHP9FP7sOE5YLmuXvzu7OG9UZj8jFhQmblo6zmIbfaIT_UVL5rqyAaL2hqCy67esgahoCyWvl-BRsGGqR6ftwFYP4EHLvHptSADMoium99wGroJVKrkIBjg?purpose=inline',specs:['20GB','GDDR6','320-bit'],price:899,oldPrice:null,rating:4.8,reviews:223,badge:'new',rgb:true,wireless:false},
+  {id:12,cat:'gpu',brand:'ASUS',name:'TUF Gaming RTX 4070 Ti',img:'https://images.openai.com/static-rsc-4/WI0AFXVX51Fph7ZpOtdnFFvm6HRF1i_99aVLSkY5uorbqFHnQRjOWNkaBj2Iege0rJ_RVzsOtvW4bzUgmpBAg4kCojYzSVzbYqsIDBJaqU9t6t-_Lbp3gAfE7KgWVUsIrNhZA6Mv4q3MdLxmGNabCGoIlmc4CfnqpIuhdXGwCUw?purpose=inline',specs:['12GB','GDDR6X','192-bit'],price:749,oldPrice:849,rating:4.7,reviews:356,badge:null,rgb:true,wireless:false},
+  // KEYBOARDS
+  {id:13,cat:'keyboard',brand:'Razer',name:'BlackWidow V4 Pro',img:'https://images.openai.com/static-rsc-4/yETZYlNJ5hnWyW4BnI_C0ZzJoxhqHjgWhOkvAo7emfKUNLwQ3a6AW4CKCyQzL3inYgXMyZ2CRrSsKSbXQvMHNgeo5QZZtDWK2-QGfXQ185URzkuFv4vY18Mdz_Udj3tyfzqttCYHWbSqIjWmutPzPxkpgpzssuVZ7x9z4ih77sQ?purpose=inline',specs:['Mechanical','RGB','TKL'],price:199,oldPrice:249,rating:4.8,reviews:789,badge:'hot',rgb:true,wireless:true},
+  {id:14,cat:'keyboard',brand:'Corsair',name:'K100 RGB Air',img:'https://images.openai.com/static-rsc-4/jq4JEnae11WvQ_hbienByJIpsz1AlCKUXc2cCWwakszQJpOjuwxGWl1WrihXORiuCmQVqnSKxaTDH8cY0xeSbYHmTdLM-Xw6PAkk5Pit7szwJCK7Qowrm81ef5Fz1Fz7XcPTceJn03VIh2XeSmUptf9sTwhnWCEaIA18GTeZPS8g3lRak0qxgd-_M9QAw3tm?purpose=fullsize',specs:['Wireless','RGB','Cherry MX'],price:179,oldPrice:null,rating:4.7,reviews:456,badge:'new',rgb:true,wireless:true},
+  {id:15,cat:'keyboard',brand:'SteelSeries',name:'Apex Pro TKL',img:'https://images.openai.com/static-rsc-4/GVs5s1SByADkmrR9SveTorx9tH1vJj-9_3q9KZQ3-UFMEnxTqYjEHSah21YRZApJSL9Ip_XkCqLqYoY4MA3fFfDNHUWoeKQs44kudbtk2F598xpyH_98SdA_FSTTqgcmvHut3k3b6gSUz_eHVJ4sRoegO-HTcd2uh0hhC4HKrkXklmR-zERu1bQO5IDw72I-?purpose=fullsize',specs:['OmniPoint 2.0','RGB','TKL'],price:159,oldPrice:189,rating:4.9,reviews:1024,badge:'sale',rgb:true,wireless:false},
+  {id:16,cat:'keyboard',brand:'Logitech',name:'G915 TKL Lightspeed',img:'https://images.openai.com/static-rsc-4/b98MUV3Gzwii6Qf6ChqUgn7qD77_YVO_mK0aY6H4QLjyxTAtsMTGdYpsSeEQLZ6mOPXiGURADHGcqum7GgZfD0nwF6K6dXcCLiNdoPkSkneNsYEu3ywdyxxYsqzcRSo34ekVT-zn0fG2kTWuRdOhx6YVqnbb3j1ZkyDD6SOLqLY?purpose=inline',specs:['Wireless','GL Tactile','RGB'],price:149,oldPrice:179,rating:4.8,reviews:2341,badge:null,rgb:true,wireless:true},
+  // MICE
+  {id:17,cat:'mouse',brand:'Razer',name:'DeathAdder V3 HyperSpeed',img:'https://images.openai.com/static-rsc-4/XHhpA2sTnLz4Ct4eejnlA1CKnaeOs1vBxltJQhBG3l9vTz-MxdCa9afxODzMApMx-0D_uB_atgF1rHvxDqekpVHyiY3ZaKkPuvQZ3x9v6QuVrie3mlBYRZxT_KdM0Bsaj5fQGbCLvmXEIxyiwtwVl8yQaEovGHKCdA8f8vtHwCOKnUB6h_dbt-EY9DHa0fwG?purpose=fullsize',specs:['30K DPI','Wireless','59g'],price:99,oldPrice:129,rating:4.9,reviews:3421,badge:'hot',rgb:true,wireless:true},
+  {id:18,cat:'mouse',brand:'Logitech',name:'G Pro X Superlight 2',img:'https://images.openai.com/static-rsc-4/--kur0GyVfWAfPlef1UocViJjXQyntXGqRWrRBM6mqfikvo8bi2PeZFHoszh0HPjAR2rkwDGa17ccE_HK1-iAkrejOD1dTne0Z-Yn5NvC7LT9WeoQo_zP5V0FDFEjyA1LlRaMwOmXb2JcQPVDx8WO-Uc2s6gaq_gZUnL0wfm4vE?purpose=inline',specs:['32K DPI','Wireless','60g'],price:159,oldPrice:null,rating:4.9,reviews:5678,badge:'new',rgb:false,wireless:true},
+  {id:19,cat:'mouse',brand:'SteelSeries',name:'Aerox 9 Wireless',img:'https://images.openai.com/static-rsc-4/6-jSTbSqpv32zXkgb6aKjTt3bDlL8MVduSIyDnZqrRhIzIKB4_TS3Aa-Pmuvng6Buy8rBCWz6wt0Kyypf1zk9yjg40y00_0hNZs7VufuHDiZ83DxK8HnraWvSZQYdXsqs4dfINeMtjbkNX_GJTAiulBahXIsO7oD-gassiq-gnpz61Y62MQlfWGWpetamhhT?purpose=fullsize',specs:['18K DPI','Wireless','89g'],price:129,oldPrice:149,rating:4.7,reviews:892,badge:'sale',rgb:true,wireless:true},
+  {id:20,cat:'mouse',brand:'Corsair',name:'M65 RGB Ultra Wireless',img:'https://images.openai.com/static-rsc-4/oHWoIYa0ISu-1aFFIJJb6xEHoVLAC3NDQfuSSt96F1l7ZH_LKdPVzWPgUi5cVMJMsKt1enIeBIaSH_UY7iaV-WoR5Oq7evon3vsKdIXVdxrl-q3hTYw5QIFTKWBHkj-QCbCoh6tLQvHRjV54e3XwylK6PqnvD9pQg8_A62qEpfFjlY1m4GH0jjY5WaJFOIcZ?purpose=fullsize',specs:['26K DPI','Wireless','97g'],price:89,oldPrice:109,rating:4.6,reviews:567,badge:null,rgb:true,wireless:true},
+  // HEADSETS
+  {id:21,cat:'headset',brand:'SteelSeries',name:'Arctis Nova Pro Wireless',img:'https://images.openai.com/static-rsc-4/mjgMF_SJPygzIH3XjOJ7QXh3Xp2wJtU8oZHNST5PC4HuGhiKVcPxeoNJ--8cHg4cxXbusIbR_mvXS3ShXO9WsMttMG7rwwAgdWwCWnHvRYjniM1RmJsh-SQH-r3rI-2VHiBTKh1qiTV_y5-Xhj2GFof1DSQGxs5IA-vUyszHaKoJN-j1C6kqAnm4DbRTUfV3?purpose=fullsize',specs:['Hi-Res','ANC','Wireless'],price:299,oldPrice:349,rating:4.9,reviews:2134,badge:'hot',rgb:false,wireless:true},
+  {id:22,cat:'headset',brand:'Razer',name:'BlackShark V2 HyperSpeed',img:'https://images.openai.com/static-rsc-4/8uJUC9hwOW2ioQuWJOSyVWNMlyOhe8rZ6iZ4TS631EWcxQFA3giZdc4oKtbNMQW33Aj44WE1Fwg-LjxOa4ocJ31OWfBswedsz1L48bvLBz9w1JlvuZFNU1WMM59EOBI_CpgVgS_KMATn-ErvTy4Yo04ERvmcYWhIkPwpPP7BEfQ?purpose=inline',specs:['50mm','THX Spatial','Wireless'],price:149,oldPrice:null,rating:4.8,reviews:1456,badge:'new',rgb:false,wireless:true},
+  {id:23,cat:'headset',brand:'Corsair',name:'HS80 RGB Wireless',img:'https://images.openai.com/static-rsc-4/3XRQVzmq7EkTp5IvlinN2U_cptrcXYPSazYLhLtt-hMK3drS0QGcFE_EOiAFpbnMJgzFU4BrmKiBaUJRXRpH8-qvhEjMAJlLiDPg7r0FKC_B2cnwKOgmF6reu5sxrW6OMLACTPq3WGOVUk7KYKMxuPEspOwuBnNZz8njlqXjPsQ?purpose=inline',specs:['50mm','RGB','Wireless'],price:99,oldPrice:129,rating:4.7,reviews:876,badge:'sale',rgb:true,wireless:true},
+  {id:24,cat:'headset',brand:'Logitech',name:'G733 Lightspeed',img:'https://www.bhphotovideo.com/images/images2500x2500/logitech_981_000882_g733_lightspeed_wireless_rgb_1590052.jpg',specs:['Blue VO!CE','RGB','Wireless'],price:89,oldPrice:null,rating:4.6,reviews:2345,badge:null,rgb:true,wireless:true},
+  // MICROPHONES
+  {id:25,cat:'mic',brand:'Razer',name:'Seiren V3 Chroma',img:'https://images.openai.com/static-rsc-4/42hRmXcFaHITlsZYbzuT392P130WgdZ2Qy_ibeQ7CtTjZ2l2w7_JFuuGoyuNBwhINH2IKLy6baSPCT1l5eCCrEUBdb2rx7ytKf6xL7VRpno_7trDzbpHqPVPJp9FK5fc1dfbvTCUdnRGns2N0Yoz5UnyQ2tv6nYtCXx4qkT7Aro?purpose=inline',specs:['USB','Condenser','RGB'],price:79,oldPrice:99,rating:4.8,reviews:1234,badge:'hot',rgb:true,wireless:false},
+  {id:26,cat:'mic',brand:'Corsair',name:'Elgato Wave:3 Mini',img:'https://images.openai.com/static-rsc-4/XsNqBrOqvM59WFKBN5qe_MW3qXA7rgH6RJf3vnknfw1NPrauZL2BGjA3Sc7eGeuI4hn_ZjN6CoxTsWq8cBIIes0tpCe9U2i0i24E-QV8PPbusQUjC-HajWz1_SL7nX1Qt429ydFlJE97Pzqu1bQ3PByVTahF8J2cC7XPkaTZBfA?purpose=inline',specs:['USB','Cardioid','96kHz'],price:59,oldPrice:null,rating:4.7,reviews:567,badge:'new',rgb:false,wireless:false},
+  // CHAIRS
+  {id:27,cat:'chair',brand:'Corsair',name:'TC100 RELAXED Gaming',img:'https://images.openai.com/static-rsc-4/2ThQqwQphV9p5vFDN1-R720zrq3BZ3FtyljRTI1bjbfjhI6SHuPUl1ZF6WEoiI1HhENbCueZZ3ntYnsAU4CZwmqdeBLO_tLK211cOdpGTtE8-rZL8c2xukfMp4iqqyYQpFAAAxAQQm2XbWLPn8XbyTl9J-TiKBTOs9URNq6O9QQ?purpose=inline',specs:['Lumbar Support','4D Armrests','PU Leather'],price:349,oldPrice:449,rating:4.7,reviews:789,badge:'sale',rgb:false,wireless:false},
+  {id:28,cat:'chair',brand:'Razer',name:'Iskur X Gaming Chair',img:'https://images.openai.com/static-rsc-4/Mpe1bemhocRCUa15sz-awEK5FcrwX9tFilZ_NVgKN2hMBh-TP6sVGyq6o3mzJMYN9QbW9IEORXP3Fi0oFn8II3Lygoq_CRCNFKil9uTIDAndJwLsT1aWfV9pSpoFrDNLHgPgU0cryPSoLrq4J7_M9Nd7fhQhKGzrt4AVHD2eaKc?purpose=inline',specs:['Multi-Layer','Lumbar','4D Arms'],price:499,oldPrice:null,rating:4.8,reviews:456,badge:'hot',rgb:false,wireless:false},
+  // RGB ACCESSORIES
+  // {id:29,cat:'rgb',brand:'Corsair',name:'iCUE LT100 Smart Lighting',img:'https://images.openai.com/static-rsc-4/EikQDWxd3OONGDBG9DTh_aFZ12qSFmVD5vlaQdrnZMJuF2cvRy5tBEG_TsZOQv6gB_qBmM5ZqrDiCfvR2OFZTcMjBI1wd2G9j8dguDtUb8kd3fm4WQK95F63pXkANGiyptIsxQW_rzJHaQ3XHOde1Kju7ZbBWZY_T7YNu7z8AyE?purpose=inline',specs:['RGB','16M Colors','Smart'],price:89,oldPrice:109,rating:4.8,reviews:2341,badge:'hot',rgb:true,wireless:false},
+  // {id:30,cat:'rgb',brand:'Razer',name:'Chroma Light Strip V2',img:'https://images.openai.com/static-rsc-4/osSsnyi2RkPeVdnOOdox4_U6KNhrVuWw-3TyUCjEkBIPmN4QEDsCfZPGYtlqY1xHBmpjlkBzZCt3NmiZ7Obb-HaNgEA_1oODGZFY2rTt6vVHBRKoxeEqsEqkffi7R4nsCVaRytkxrk4FsgiM36b17Lg0izVh5xtZAdkjzozXvU4WEFnVfcTZ2GFSLd93_AxS?purpose=fullsize',specs:['RGB','16.8M Colors','Reactive'],price:49,oldPrice:null,rating:4.7,reviews:1567,badge:'new',rgb:true,wireless:false},
+];
+
+// Extra products to fill up counts
+for(let i=31;i<=120;i++){
+  const cats=['monitor','computer','gpu','keyboard','mouse','headset','mic','chair','rgb'];
+  const brands=['ASUS','MSI','Logitech','Razer','Corsair','SteelSeries','Acer','Samsung'];
+  const names={monitor:['Gaming Monitor 4K','ProArt Display','TUF Gaming VG'],computer:['Gaming PC','ROG Laptop','Predator Tower'],gpu:['RTX 4060','RX 7800 XT','Arc A770'],keyboard:['Mechanical Pro','Gaming KB 60%','Wireless TKL'],mouse:['Precision Mouse','FPS Pro','Wireless Elite'],headset:['Gaming Headset','Pro Wireless','Studio Sound'],mic:['USB Mic Pro','Podcast Mic','Stream Kit'],chair:['Comfort Pro XL','Racing Style','Ergonomic Pro'],rgb:['LED Strip','Ambient Kit','RGB Hub']};
+  const cat=cats[(i-31)%cats.length];
+  const brand=brands[(i-31)%brands.length];
+  const nm=names[cat][(i-31)%3];
+  const p=Math.floor(Math.random()*500)+50;
+}
+
+// STATE
+let cart=[], wishlist=[], compareList=[], currentCat='all', currentSort='default', showRGB=false, showWireless=false, currentBrand='all', maxPrice='all', displayCount=12, searchQuery='', currentUser=null;
+
+function renderStars(r){let s='';for(let i=1;i<=5;i++)s+=i<=Math.round(r)?'★':'☆';return s;}
+
+function renderProducts(prods){
+  const grid=document.getElementById('productsGrid');
+  grid.innerHTML='';
+  prods.forEach(p=>{
+    const inWish=wishlist.find(w=>w.id===p.id);
+    const inCart=cart.find(c=>c.id===p.id);
+    const inCompare=compareList.find(c=>c.id===p.id);
+    const card=document.createElement('div');
+    card.className='product-card'+(inWish?' wishlist':'');
+    card.innerHTML=`
+      ${p.badge?`<div class="product-badge badge-${p.badge}">${p.badge==='sale'?'SALE':p.badge==='new'?'NEW':'🔥 HOT'}</div>`:''}
+      <div class="product-wishlist-btn ${inWish?'active':''}" onclick="toggleWishlist(${p.id},event)" title="В избранное">❤️</div>
+      <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="product-img-placeholder" style="display:none">${catEmoji(p.cat)}</div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-specs">${p.specs.map(s=>`<span class="spec-tag">${s}</span>`).join('')}${p.rgb?'<span class="spec-tag" style="color:#00d4ff">RGB</span>':''}${p.wireless?'<span class="spec-tag" style="color:#7c3aed">Wireless</span>':''}</div>
+        <div class="product-rating"><span class="stars">${renderStars(p.rating)}</span><span style="font-size:0.8rem;font-weight:600">${p.rating}</span><span class="rating-count">(${p.reviews})</span></div>
+        <div class="product-price"><span class="price-main">$${p.price}</span>${p.oldPrice?`<span class="price-old">$${p.oldPrice}</span>`:''}${p.oldPrice?`<span style="font-size:0.7rem;color:var(--danger);font-weight:700">-${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}</div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="add-to-cart${inCart?' added':''}" onclick="addToCart(${p.id})">${inCart?'✅ В корзине':'🛒 В корзину'}</button>
+          <button onclick="addToCompare(${p.id})" title="Сравнить" style="background:${inCompare?'rgba(0,212,255,0.2)':'rgba(255,255,255,0.06)'};border:1px solid ${inCompare?'var(--accent)':'var(--border)'};border-radius:8px;padding:0 0.7rem;color:var(--text2);cursor:pointer;font-size:0.9rem">⚖️</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function catEmoji(c){const m={monitor:'🖥️',computer:'💻',gpu:'🎮',keyboard:'⌨️',mouse:'🖱️',headset:'🎧',mic:'🎤',chair:'🪑',rgb:'💡'};return m[c]||'📦';}
+
+function getFiltered(){
+  let p=PRODUCTS.filter(x=>{
+    if(currentCat!=='all'&&x.cat!==currentCat)return false;
+    if(currentBrand!=='all'&&x.brand!==currentBrand)return false;
+    if(maxPrice!=='all'&&x.price>parseInt(maxPrice))return false;
+    if(showRGB&&!x.rgb)return false;
+    if(showWireless&&!x.wireless)return false;
+    if(searchQuery&&!x.name.toLowerCase().includes(searchQuery.toLowerCase())&&!x.brand.toLowerCase().includes(searchQuery.toLowerCase()))return false;
+    return true;
+  });
+  if(currentSort==='price-asc')p.sort((a,b)=>a.price-b.price);
+  else if(currentSort==='price-desc')p.sort((a,b)=>b.price-a.price);
+  else if(currentSort==='rating')p.sort((a,b)=>b.rating-a.rating);
+  return p;
+}
+
+function refreshProducts(){
+  const all=getFiltered();
+  renderProducts(all.slice(0,displayCount));
+  const btn=document.getElementById('loadMoreBtn');
+  btn.style.display=all.length>displayCount?'block':'none';
+}
+function filterCat(cat,el){
+  currentCat=cat; displayCount=12;
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  refreshProducts();
+}
+function sortProducts(v){currentSort=v;refreshProducts();}
+function applyFilters(){
+  currentBrand=document.getElementById('brandFilter').value;
+  maxPrice=document.getElementById('priceFilter').value;
+  refreshProducts();
+}
+function toggleRGB(){showRGB=!showRGB;const t=document.getElementById('rgbToggle');t.classList.toggle('on',showRGB);refreshProducts();}
+function toggleWireless(){showWireless=!showWireless;const t=document.getElementById('wirelessToggle');t.classList.toggle('on',showWireless);refreshProducts();}
+function loadMore(){displayCount+=12;refreshProducts();}
+function handleSearch(v){searchQuery=v;refreshProducts();}
+
+// CART
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!cart.find(c=>c.id===id)){cart.push(p);showToast('success','🛒 '+p.name+' добавлен в корзину');}
+  else{showToast('success','✅ Уже в корзине');}
+  updateCartBadge(); renderCartItems(); refreshProducts();
+}
+function updateCartBadge(){document.getElementById('cartBadge').textContent=cart.length;}
+function openCart(){document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartPanel').classList.add('open');}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartPanel').classList.remove('open');}
+function renderCartItems(){
+  const el=document.getElementById('cartItems');
+  if(!cart.length){el.innerHTML='<p style="text-align:center;color:var(--text2);padding:2rem;font-size:0.9rem">Корзина пуста</p>';document.getElementById('cartTotal').textContent='$0';return;}
+  el.innerHTML=cart.map(p=>`
+    <div class="cart-item">
+      <div class="cart-item-icon">${catEmoji(p.cat)}</div>
+      <div class="cart-item-info"><div class="cart-item-name">${p.name}</div><div class="cart-item-price">$${p.price}</div></div>
+      <button class="cart-item-remove" onclick="removeFromCart(${p.id})">✕</button>
+    </div>`).join('');
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  document.getElementById('cartTotal').textContent='$'+total.toLocaleString();
+}
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);updateCartBadge();renderCartItems();refreshProducts();}
+function checkout(){
+  if(!cart.length){showToast('','⚠️ Корзина пуста');return;}
+  showToast('success','✅ Заказ оформлен! Ожидайте звонка');
+  cart=[];updateCartBadge();renderCartItems();closeCart();
+}
+
+// WISHLIST
+function toggleWishlist(id,e){
+  e.stopPropagation();
+  const p=PRODUCTS.find(x=>x.id===id);
+  const idx=wishlist.findIndex(w=>w.id===id);
+  if(idx>=0){wishlist.splice(idx,1);showToast('','💔 Удалено из избранного');}
+  else{wishlist.push(p);showToast('success','❤️ Добавлено в избранное');}
+  updateWishlistBadge(); refreshProducts(); renderWishlist();
+}
+function updateWishlistBadge(){
+  const b=document.getElementById('wishlistBadge');
+  b.style.display=wishlist.length?'flex':'none';
+  b.textContent=wishlist.length;
+}
+function renderWishlist(){
+  const grid=document.getElementById('wishlistGrid');
+  const empty=document.getElementById('wishlistEmpty');
+  if(!wishlist.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML='';
+  wishlist.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='product-card wishlist';
+    card.innerHTML=`
+      <div class="product-wishlist-btn active" onclick="toggleWishlist(${p.id},event)">❤️</div>
+      <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-price"><span class="price-main">$${p.price}</span>${p.oldPrice?`<span class="price-old">$${p.oldPrice}</span>`:''}</div>
+        <button class="add-to-cart" onclick="addToCart(${p.id});renderWishlist()">🛒 В корзину</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// COMPARE
+function addToCompare(id){
+  if(compareList.find(c=>c.id===id)){showToast('','Уже в сравнении');return;}
+  if(compareList.length>=2){showToast('','Максимум 2 товара для сравнения');return;}
+  compareList.push(PRODUCTS.find(x=>x.id===id));
+  updateCompare(); showToast('success','⚖️ Добавлено в сравнение');
+  refreshProducts();
+}
+function updateCompare(){
+  const bar=document.getElementById('compareBar');
+  const b=document.getElementById('compareBadge');
+  b.style.display=compareList.length?'flex':'none';
+  b.textContent=compareList.length;
+  if(compareList.length){bar.classList.add('visible');}else{bar.classList.remove('visible');}
+  ['cSlot1','cSlot2'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(compareList[i]){el.textContent='✓ '+compareList[i].name;el.classList.add('filled');}
+    else{el.textContent='+ Добавить товар';el.classList.remove('filled');}
+  });
+}
+function clearCompare(){compareList=[];updateCompare();refreshProducts();}
+function openCompareModal(){
+  if(compareList.length<2){showToast('','Добавьте 2 товара для сравнения');return;}
+  const a=compareList[0],b=compareList[1];
+  document.getElementById('compareTableContainer').innerHTML=`
+    <table class="compare-table">
+      <thead><tr><th>Характеристика</th><th>🖥 ${a.name}</th><th>🖥 ${b.name}</th></tr></thead>
+      <tbody>
+        <tr><td>Бренд</td><td>${a.brand}</td><td>${b.brand}</td></tr>
+        <tr><td>Категория</td><td>${catEmoji(a.cat)} ${a.cat}</td><td>${catEmoji(b.cat)} ${b.cat}</td></tr>
+        <tr><td>Цена</td><td class="${a.price<b.price?'c-win':''} price-main" style="font-family:'Orbitron',sans-serif">$${a.price}</td><td class="${b.price<a.price?'c-win':''} price-main" style="font-family:'Orbitron',sans-serif">$${b.price}</td></tr>
+        <tr><td>Рейтинг</td><td class="${a.rating>b.rating?'c-win':''}">${renderStars(a.rating)} ${a.rating}</td><td class="${b.rating>a.rating?'c-win':''}">${renderStars(b.rating)} ${b.rating}</td></tr>
+        <tr><td>Отзывов</td><td>${a.reviews}</td><td>${b.reviews}</td></tr>
+        <tr><td>RGB</td><td>${a.rgb?'✅ Да':'❌ Нет'}</td><td>${b.rgb?'✅ Да':'❌ Нет'}</td></tr>
+        <tr><td>Беспроводной</td><td>${a.wireless?'✅ Да':'❌ Нет'}</td><td>${b.wireless?'✅ Да':'❌ Нет'}</td></tr>
+        <tr><td>Характеристики</td><td>${a.specs.join(', ')}</td><td>${b.specs.join(', ')}</td></tr>
+      </tbody>
+    </table>`;
+  document.getElementById('compareModal').classList.add('open');
+}
+
+// AUTH
+function openAuthModal(){
+  if(currentUser){document.getElementById('userModal').classList.add('open');return;}
+  document.getElementById('authModal').classList.add('open');
+}
+function closeAuthModal(){document.getElementById('authModal').classList.remove('open');}
+function switchTab(t){
+  document.getElementById('loginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=t==='register'?'block':'none';
+  document.getElementById('loginTab').classList.toggle('active',t==='login');
+  document.getElementById('regTab').classList.toggle('active',t==='register');
+}
+function doLogin(){
+  const e=document.getElementById('loginEmail').value;
+  const p=document.getElementById('loginPass').value;
+  if(!e||!p){showToast('','Заполните все поля');return;}
+  // Admin login
+  if(e==='admin@techzone.uz'&&p==='admin123'){
+    currentUser={name:'Admin',email:e,isAdmin:true};
+    document.getElementById('adminBtn').style.display='flex';
+  }else{
+    currentUser={name:e.split('@')[0],email:e,isAdmin:false};
+  }
+  updateAuthUI();
+  closeAuthModal();
+  showToast('success','✅ Добро пожаловать, '+currentUser.name+'!');
+}
+function doRegister(){
+  const name=document.getElementById('regName').value;
+  const e=document.getElementById('regEmail').value;
+  if(!name||!e){showToast('','Заполните все поля');return;}
+  currentUser={name,email:e,isAdmin:false};
+  updateAuthUI(); closeAuthModal();
+  showToast('success','🎉 Аккаунт создан! Добро пожаловать, '+name+'!');
+}
+function doLogout(){
+  currentUser=null; document.getElementById('adminBtn').style.display='none';
+  updateAuthUI(); document.getElementById('userModal').classList.remove('open');
+  showToast('success','👋 Вы вышли из аккаунта');
+}
+function updateAuthUI(){
+  const btn=document.getElementById('authBtn');
+  if(currentUser){
+    btn.textContent='👤 '+currentUser.name;
+    document.getElementById('userName').textContent=currentUser.name;
+    document.getElementById('userEmail').textContent=currentUser.email;
+    document.getElementById('userAvatar').textContent=currentUser.name.substring(0,2).toUpperCase();
+  }else{
+    btn.textContent='👤 Войти';
+  }
+}
+
+// ADMIN
+function openAdminModal(){document.getElementById('adminModal').classList.add('open');}
+function adminTab(tab,el){
+  document.querySelectorAll('.admin-nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  const c=document.getElementById('adminContent');
+  const tabs={
+    dashboard:`<div class="admin-stat-grid"><div class="admin-stat"><div class="a-num">128</div><div class="a-lbl">Заказов сегодня</div></div><div class="admin-stat"><div class="a-num">$24,580</div><div class="a-lbl">Доход сегодня</div></div><div class="admin-stat"><div class="a-num">1,847</div><div class="a-lbl">Пользователей</div></div><div class="admin-stat"><div class="a-num">520</div><div class="a-lbl">Товаров в наличии</div></div></div><h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">Последние заказы</h4><table class="admin-table"><thead><tr><th>ID</th><th>Покупатель</th><th>Товар</th><th>Сумма</th><th>Статус</th></tr></thead><tbody><tr><td>#4521</td><td>Алишер Н.</td><td>RTX 4090</td><td>$1,599</td><td><span class="status-pill accepted">Принят</span></td></tr><tr><td>#4520</td><td>Зарина М.</td><td>ASUS Monitor</td><td>$450</td><td><span class="status-pill shipped">Отправлен</span></td></tr><tr><td>#4519</td><td>Бобур Т.</td><td>Razer Keyboard</td><td>$120</td><td><span class="status-pill delivered">Доставлен</span></td></tr></tbody></table>`,
+    orders:`<h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">Все заказы</h4><table class="admin-table"><thead><tr><th>ID</th><th>Пользователь</th><th>Товар</th><th>Сумма</th><th>Статус</th><th>Дата</th></tr></thead><tbody><tr><td>#4521</td><td>Алишер</td><td>RTX 4090</td><td>$1,599</td><td><span class="status-pill accepted">Принят</span></td><td>20.05.25</td></tr><tr><td>#4520</td><td>Зарина</td><td>ASUS Monitor</td><td>$450</td><td><span class="status-pill shipped">Отправлен</span></td><td>19.05.25</td></tr><tr><td>#4519</td><td>Бобур</td><td>Razer Keyboard</td><td>$120</td><td><span class="status-pill delivered">Доставлен</span></td><td>18.05.25</td></tr><tr><td>#4518</td><td>Камола</td><td>Logitech MX</td><td>$85</td><td><span class="status-pill delivered">Доставлен</span></td><td>17.05.25</td></tr></tbody></table>`,
+    products:`<h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">Управление товарами</h4><div style="margin-bottom:1rem"><button class="add-to-cart" style="width:auto;padding:0.5rem 1.2rem;font-size:0.8rem">+ Добавить товар</button></div><table class="admin-table"><thead><tr><th>ID</th><th>Название</th><th>Бренд</th><th>Цена</th><th>Наличие</th></tr></thead><tbody>${PRODUCTS.slice(0,8).map(p=>`<tr><td>#${p.id}</td><td>${p.name}</td><td>${p.brand}</td><td>$${p.price}</td><td><span class="status-pill delivered">✅ В наличии</span></td></tr>`).join('')}</tbody></table>`,
+    users:`<h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">Пользователи</h4><table class="admin-table"><thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Заказов</th><th>Роль</th></tr></thead><tbody><tr><td>#1</td><td>Admin</td><td>admin@techzone.uz</td><td>—</td><td><span class="status-pill accepted">Админ</span></td></tr><tr><td>#2</td><td>Алишер</td><td>alisher@mail.uz</td><td>12</td><td><span class="status-pill shipped">Пользователь</span></td></tr><tr><td>#3</td><td>Зарина</td><td>zarina@mail.uz</td><td>5</td><td><span class="status-pill shipped">Пользователь</span></td></tr><tr><td>#4</td><td>Бобур</td><td>bobur@mail.uz</td><td>8</td><td><span class="status-pill shipped">Пользователь</span></td></tr></tbody></table>`,
+    analytics:`<div class="admin-stat-grid"><div class="admin-stat"><div class="a-num">$342K</div><div class="a-lbl">Доход за месяц</div></div><div class="admin-stat"><div class="a-num">2,341</div><div class="a-lbl">Заказов за месяц</div></div><div class="admin-stat"><div class="a-num">78%</div><div class="a-lbl">Возврат покупателей</div></div><div class="admin-stat"><div class="a-num">4.8★</div><div class="a-lbl">Средний рейтинг</div></div></div><h4 style="font-size:0.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-top:1rem;margin-bottom:1rem">Топ товаров</h4><table class="admin-table"><thead><tr><th>Товар</th><th>Продано</th><th>Выручка</th></tr></thead><tbody><tr><td>RTX 4090</td><td>234</td><td>$373K</td></tr><tr><td>ASUS Monitor</td><td>189</td><td>$85K</td></tr><tr><td>Razer KB</td><td>456</td><td>$55K</td></tr></tbody></table>`
+  };
+  c.innerHTML=tabs[tab]||tabs.dashboard;
+}
+
+// TRACKING
+function openTrackingModal(){document.getElementById('trackingModal').classList.add('open');}
+
+// PROMO
+function applyPromo(){
+  const code=document.getElementById('promoInput').value.toUpperCase();
+  if(code==='TECHZONE20')showToast('success','🎁 Промокод применён! Скидка 20%');
+  else if(code==='GAMING15')showToast('success','🎁 Промокод применён! Скидка 15%');
+  else showToast('','❌ Неверный промокод');
+}
+
+// TOAST
+function showToast(type,msg){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span class="t-icon">${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// PAGE NAVIGATION
+function showPage(page){
+  document.getElementById('page-home').style.display=page==='home'?'block':'none';
+  document.getElementById('page-wishlist').style.display=page==='wishlist'?'block':'none';
+  if(page==='wishlist')renderWishlist();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// TIMER
+function startTimer(){
+  let h=5,m=42,s=17;
+  setInterval(()=>{
+    s--;if(s<0){s=59;m--;if(m<0){m=59;h--;if(h<0){h=23;}}}
+    document.getElementById('t-h').textContent=String(h).padStart(2,'0');
+    document.getElementById('t-m').textContent=String(m).padStart(2,'0');
+    document.getElementById('t-s').textContent=String(s).padStart(2,'0');
+  },1000);
+}
+
+// PARTICLES
+function createParticles(){
+  const bg=document.getElementById('bgAnim');
+  const colors=['#00d4ff','#7c3aed','#f59e0b','#10b981'];
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=Math.random()*6+2;
+    p.style.cssText=`width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;--dx:${(Math.random()-0.5)*200}px;animation-duration:${10+Math.random()*20}s;animation-delay:${Math.random()*10}s;`;
+    bg.appendChild(p);
+  }
+}
+
+// CLOSE MODALS ON OVERLAY CLICK
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// INIT
+createParticles();
+startTimer();
+refreshProducts();
+</script>
+</body>
+</html> 
